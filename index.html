@@ -1,314 +1,113 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080b18">
 <title>Jihad AI Clipper</title>
-
 <style>
+:root{--bg:#080b18;--card:#12182a;--line:#29334f;--cyan:#42e8ff;--muted:#aab4cc}
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#080b18;
- color:white;
-}
-header{
- padding:20px;
- display:flex;
- justify-content:space-between;
- align-items:center;
- border-bottom:1px solid #252b43;
-}
-.logo{font-size:22px;font-weight:bold;color:#42e8ff}
-button{
- border:0;
- padding:12px 18px;
- border-radius:9px;
- background:#1678ee;
- color:white;
- font-weight:bold;
- cursor:pointer;
-}
-.container{
- max-width:750px;
- margin:35px auto;
- padding:18px;
-}
-.hero{text-align:center;margin-bottom:30px}
-.hero h1{
- font-size:34px;
- background:linear-gradient(90deg,#42e8ff,#a855f7);
- -webkit-background-clip:text;
- color:transparent;
-}
-.hero p{color:#aab4cc}
-.card{
- background:#12182a;
- border:1px solid #29334f;
- border-radius:16px;
- padding:20px;
- margin-bottom:18px;
-}
-label{display:block;margin:15px 0 8px}
-input{
- width:100%;
- padding:14px;
- border-radius:9px;
- border:1px solid #36415e;
- background:#080e20;
- color:white;
-}
-.upload{
- border:2px dashed #586b99;
- padding:28px;
- text-align:center;
- border-radius:12px;
-}
-video{
- width:100%;
- margin-top:15px;
- border-radius:10px;
- background:black;
-}
-.generate{width:100%;margin-top:20px}
+body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+header{padding:16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #252b43;position:sticky;top:0;background:#080b18;z-index:2}
+.logo{font-size:19px;font-weight:800;color:var(--cyan)}
+button{border:0;padding:12px 16px;border-radius:10px;background:#1678ee;color:white;font-weight:700;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+.container{max-width:760px;margin:24px auto;padding:14px}
+.hero{text-align:center;padding:12px 0 20px}
+.hero h1{font-size:clamp(28px,7vw,40px);margin:8px 0;background:linear-gradient(90deg,#42e8ff,#a855f7);-webkit-background-clip:text;color:transparent}
+.hero p,.muted,.small{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+h2,h3{margin-top:0}
+label{display:block;margin:14px 0 7px;font-weight:600}
+input,select{width:100%;padding:13px;border-radius:9px;border:1px solid #36415e;background:#080e20;color:white;font-size:15px}
+input[type=file]{padding:10px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.upload{border:2px dashed #586b99;padding:18px;border-radius:12px}
+video{width:100%;margin-top:14px;border-radius:10px;background:#000;max-height:360px}
+.primary{width:100%;margin-top:18px}
+.secondary{background:#26334d}
 .download{display:none;background:#16a36b;width:100%;margin-top:12px}
-.small{color:#9ca9c5;font-size:13px}
-footer{text-align:center;color:#75819c;padding:25px}
+.notice{padding:12px;border-radius:10px;background:#22213a;color:#d8d4ff;font-size:13px;line-height:1.5}
+.status{min-height:20px;font-size:13px;color:#9de7c4}
+.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#202d45;color:#9cecff;font-size:12px;margin-bottom:10px}
+footer{text-align:center;color:#75819c;padding:25px;font-size:13px}
+@media(max-width:520px){.row{grid-template-columns:1fr}.container{margin:12px auto}.card{padding:15px}}
 </style>
 </head>
-
 <body>
-
-<header>
- <div class="logo">⚡ JIHAD AI CLIPPER</div>
- <button onclick="changeLang()" id="lang">বাংলা</button>
-</header>
-
-<div class="container">
-
- <div class="hero">
-  <h1>Jihad AI Clipper</h1>
-  <p id="subtitle">Turn Long Videos Into Short Clips</p>
- </div>
-
- <div class="card">
-  <h2 id="title">🎬 Create Your Video Clip</h2>
-
-  <label id="uploadText">Upload Your Video</label>
-  <div class="upload">
-   <input type="file" id="file" accept="video/*">
-   <p class="small" id="hint">Select a video from your phone</p>
-  </div>
-
-  <video id="video" controls playsinline></video>
-
-  <label id="startLabel">Start Time (seconds)</label>
-  <input type="number" id="start" value="0" min="0">
-
-  <label id="endLabel">End Time (seconds)</label>
-  <input type="number" id="end" value="15" min="1">
-
-  <button class="generate" onclick="createClip()" id="generate">
-   ✨ Create Clip
-  </button>
-
-  <p id="status" class="small"></p>
-
-  <a id="downloadLink" style="text-decoration:none" download="jihad-clip.webm">
-   <button class="download" id="download">⬇ Download Clip</button>
-  </a>
- </div>
-
- <div class="card">
-  <h3 id="features">Features</h3>
-  <p>⚡ Fast Video Clipping</p>
-  <p>🎥 Mobile Video Preview</p>
-  <p>🌐 Bangla + English</p>
-  <p>📥 Clip Download</p>
- </div>
-
+<header><div class="logo">⚡ JIHAD AI CLIPPER</div><button class="secondary" onclick="changeLang()" id="langBtn">বাংলা</button></header>
+<main class="container">
+<section class="hero"><span class="pill">VIDEO TOOLKIT · 2.0</span><h1>Jihad AI Clipper</h1><p id="tagline">Create vertical clips and add captions to your videos</p></section>
+<section class="card">
+<h2 id="youtubeTitle">🔗 YouTube video</h2>
+<label for="youtubeUrl" id="youtubeLabel">YouTube URL</label>
+<input id="youtubeUrl" type="url" placeholder="https://www.youtube.com/watch?v=...">
+<p class="notice" id="youtubeNote">YouTube importing and automatic AI highlights need a secure processing server. This demo does not download YouTube videos. Upload a video file below to use the working editor.</p>
+</section>
+<section class="card">
+<h2 id="editorTitle">🎬 Clip editor</h2>
+<label id="uploadLabel" for="videoFile">Upload a video from your phone</label>
+<div class="upload"><input id="videoFile" type="file" accept="video/*"><p class="small" id="fileHint">Choose a video stored on your device.</p></div>
+<video id="preview" controls playsinline></video>
+<div class="row">
+<div><label id="startLabel" for="startTime">Start time (seconds)</label><input id="startTime" type="number" min="0" step="0.1" value="0"></div>
+<div><label id="endLabel" for="endTime">End time (seconds)</label><input id="endTime" type="number" min="0" step="0.1" placeholder="Video end"></div>
 </div>
-
-<footer>
- © 2026 Jihad AI Clipper
-</footer>
-
+<label id="ratioLabel" for="ratio">Output format</label>
+<select id="ratio"><option value="portrait">9:16 · Shorts / Reels</option><option value="landscape">16:9 · YouTube</option></select>
+<label id="captionLabel" for="caption">Caption text (manual)</label>
+<input id="caption" type="text" maxlength="120" placeholder="Type a short caption to show on the video">
+<p class="small" id="captionHint">Caption is burned into the exported clip. Automatic speech-to-text is not connected yet.</p>
+<button class="primary" id="makeBtn" onclick="createClip()">✨ Create & export clip</button>
+<p class="status" id="status" aria-live="polite"></p>
+<a id="downloadLink" download="jihad-ai-clip.webm" style="text-decoration:none"><button class="download" id="downloadBtn">⬇ Download clip</button></a>
+</section>
+<section class="card">
+<h3 id="featuresTitle">Included in this version</h3>
+<p>✂️ <span id="f1">Trim a video by start and end time</span></p>
+<p>📱 <span id="f2">Export vertical 9:16 or landscape 16:9</span></p>
+<p>💬 <span id="f3">Add a caption overlay manually</span></p>
+<p>🌐 <span id="f4">Bangla and English interface</span></p>
+<p class="notice" id="futureNote">AI highlight detection, automatic subtitles and YouTube import are not active yet; they require a backend and AI services.</p>
+</section>
+</main>
+<footer>© 2026 Jihad AI Clipper</footer>
 <script>
-let video = document.getElementById("video");
-let fileInput = document.getElementById("file");
-let currentUrl = null;
-let clipUrl = null;
-let bengali = false;
-
-const translations = {
- en:{
-  subtitle:"Turn Long Videos Into Short Clips",
-  title:"🎬 Create Your Video Clip",
-  upload:"Upload Your Video",
-  hint:"Select a video from your phone",
-  start:"Start Time (seconds)",
-  end:"End Time (seconds)",
-  generate:"✨ Create Clip",
-  download:"⬇ Download Clip",
-  features:"Features",
-  loading:"Creating your clip...",
-  done:"Your clip is ready!",
-  error:"Something went wrong. Try another video.",
-  select:"Please select a video first.",
-  invalid:"Please enter valid start and end times.",
-  unsupported:"Video clipping is not supported by this browser."
- },
- bn:{
-  subtitle:"বড় ভিডিও থেকে ছোট ক্লিপ তৈরি করো",
-  title:"🎬 তোমার ভিডিও ক্লিপ তৈরি করো",
-  upload:"ভিডিও আপলোড করো",
-  hint:"মোবাইল থেকে ভিডিও নির্বাচন করো",
-  start:"শুরুর সময় (সেকেন্ড)",
-  end:"শেষের সময় (সেকেন্ড)",
-  generate:"✨ ক্লিপ তৈরি করো",
-  download:"⬇ ক্লিপ ডাউনলোড",
-  features:"ফিচারসমূহ",
-  loading:"ক্লিপ তৈরি হচ্ছে...",
-  done:"তোমার ক্লিপ তৈরি হয়েছে!",
-  error:"সমস্যা হয়েছে। অন্য ভিডিও চেষ্টা করো।",
-  select:"প্রথমে একটি ভিডিও নির্বাচন করো।",
-  invalid:"সঠিক Start ও End Time দাও।",
-  unsupported:"এই ব্রাউজারে ভিডিও কাটার সুবিধা নেই।"
- }
+const $=id=>document.getElementById(id);
+const video=$('preview');let sourceUrl=null,clipUrl=null,bengali=false;
+const words={
+en:{tagline:"Create vertical clips and add captions to your videos",youtubeTitle:"🔗 YouTube video",youtubeLabel:"YouTube URL",youtubeNote:"YouTube importing and automatic AI highlights need a secure processing server. This demo does not download YouTube videos. Upload a video file below to use the working editor.",editorTitle:"🎬 Clip editor",uploadLabel:"Upload a video from your phone",fileHint:"Choose a video stored on your device.",startLabel:"Start time (seconds)",endLabel:"End time (seconds)",ratioLabel:"Output format",captionLabel:"Caption text (manual)",captionHint:"Caption is burned into the exported clip. Automatic speech-to-text is not connected yet.",make:"✨ Create & export clip",download:"⬇ Download clip",featuresTitle:"Included in this version",f1:"Trim a video by start and end time",f2:"Export vertical 9:16 or landscape 16:9",f3:"Add a caption overlay manually",f4:"Bangla and English interface",futureNote:"AI highlight detection, automatic subtitles and YouTube import are not active yet; they require a backend and AI services.",select:"Please choose a video first.",invalid:"Enter a valid start and end time within the video duration.",working:"Creating your clip… keep this tab open.",done:"Your clip is ready to download.",failed:"Could not export this video in this browser. Try a shorter video or another browser.",unsupported:"This browser does not support video export. Try a recent version of Chrome."},
+bn:{tagline:"ভিডিও থেকে ক্লিপ তৈরি করো এবং ক্যাপশন যোগ করো",youtubeTitle:"🔗 YouTube ভিডিও",youtubeLabel:"YouTube লিংক",youtubeNote:"YouTube থেকে ভিডিও আনা ও AI দিয়ে হাইলাইট খুঁজতে নিরাপদ প্রসেসিং সার্ভার প্রয়োজন। এই ডেমো YouTube ভিডিও ডাউনলোড করে না। কাজ করা এডিটর ব্যবহার করতে নিচে ভিডিও আপলোড করো।",editorTitle:"🎬 ভিডিও ক্লিপ এডিটর",uploadLabel:"মোবাইল থেকে ভিডিও আপলোড করো",fileHint:"তোমার ডিভাইসে থাকা একটি ভিডিও বেছে নাও।",startLabel:"শুরুর সময় (সেকেন্ড)",endLabel:"শেষের সময় (সেকেন্ড)",ratioLabel:"ভিডিওর ফরম্যাট",captionLabel:"ক্যাপশন (নিজে লিখবে)",captionHint:"ক্যাপশন ভিডিওতে যুক্ত হবে। স্বয়ংক্রিয় কথা-থেকে-লেখা এখনো যুক্ত হয়নি।",make:"✨ ক্লিপ তৈরি ও এক্সপোর্ট",download:"⬇ ক্লিপ ডাউনলোড",featuresTitle:"এই ভার্সনে যা আছে",f1:"শুরু ও শেষের সময় দিয়ে ভিডিও কাটো",f2:"9:16 বা 16:9 ফরম্যাটে এক্সপোর্ট",f3:"নিজে ক্যাপশন লিখে ভিডিওতে যোগ করো",f4:"বাংলা ও English ইন্টারফেস",futureNote:"AI হাইলাইট, অটো সাবটাইটেল ও YouTube ইমপোর্ট এখনো চালু হয়নি; এগুলোর জন্য ব্যাকএন্ড ও AI সার্ভিস লাগবে।",select:"প্রথমে একটি ভিডিও বেছে নাও।",invalid:"ভিডিওর সময়ের মধ্যে সঠিক শুরু ও শেষের সময় দাও।",working:"ক্লিপ তৈরি হচ্ছে… এই ট্যাবটি খোলা রাখো।",done:"তোমার ক্লিপ ডাউনলোডের জন্য তৈরি।",failed:"এই ব্রাউজারে ভিডিও এক্সপোর্ট করা যায়নি। ছোট ভিডিও বা অন্য ব্রাউজার চেষ্টা করো।",unsupported:"এই ব্রাউজারে ভিডিও এক্সপোর্ট সমর্থিত নয়। আপডেটেড Chrome ব্যবহার করো।"}
 };
-
-function changeLang(){
- bengali=!bengali;
- const t=bengali?translations.bn:translations.en;
- document.getElementById("lang").innerText=bengali?"English":"বাংলা";
- document.getElementById("subtitle").innerText=t.subtitle;
- document.getElementById("title").innerText=t.title;
- document.getElementById("uploadText").innerText=t.upload;
- document.getElementById("hint").innerText=t.hint;
- document.getElementById("startLabel").innerText=t.start;
- document.getElementById("endLabel").innerText=t.end;
- document.getElementById("generate").innerText=t.generate;
- document.getElementById("download").innerText=t.download;
- document.getElementById("features").innerText=t.features;
-}
-
-fileInput.addEventListener("change",()=>{
- const file=fileInput.files[0];
- if(!file)return;
-
- if(currentUrl) URL.revokeObjectURL(currentUrl);
- currentUrl=URL.createObjectURL(file);
- video.src=currentUrl;
- document.getElementById("start").value=0;
- document.getElementById("end").value="";
- document.getElementById("status").innerText="";
- document.getElementById("download").style.display="none";
-});
-
+function changeLang(){bengali=!bengali;const t=bengali?words.bn:words.en;$('langBtn').textContent=bengali?'English':'বাংলা';const map={tagline:'tagline',youtubeTitle:'youtubeTitle',youtubeLabel:'youtubeLabel',youtubeNote:'youtubeNote',editorTitle:'editorTitle',uploadLabel:'uploadLabel',fileHint:'fileHint',startLabel:'startLabel',endLabel:'endLabel',ratioLabel:'ratioLabel',captionLabel:'captionLabel',captionHint:'captionHint',featuresTitle:'featuresTitle',f1:'f1',f2:'f2',f3:'f3',f4:'f4',futureNote:'futureNote'};Object.keys(map).forEach(k=>$(map[k]).textContent=t[k]);$('makeBtn').textContent=t.make;$('downloadBtn').textContent=t.download}
+$('videoFile').addEventListener('change',()=>{const f=$('videoFile').files[0];if(!f)return;if(sourceUrl)URL.revokeObjectURL(sourceUrl);sourceUrl=URL.createObjectURL(f);video.src=sourceUrl;$('startTime').value=0;$('endTime').value='';$('status').textContent='';$('downloadBtn').style.display='none';video.onloadedmetadata=()=>{$('endTime').value=Math.floor(video.duration*10)/10}});
+function drawCover(ctx,v,w,h){const scale=Math.max(w/v.videoWidth,h/v.videoHeight);const sw=w/scale,sh=h/scale,sx=(v.videoWidth-sw)/2,sy=(v.videoHeight-sh)/2;ctx.drawImage(v,sx,sy,sw,sh,0,0,w,h)}
 async function createClip(){
- const t=bengali?translations.bn:translations.en;
- const start=Number(document.getElementById("start").value);
- const end=Number(document.getElementById("end").value);
-
- if(!fileInput.files[0]){
-  alert(t.select);return;
- }
-
- if(!Number.isFinite(start)||!Number.isFinite(end)||
-    start<0||end<=start||end>video.duration){
-  alert(t.invalid);return;
- }
-
- if(!video.captureStream && !video.mozCaptureStream){
-  alert(t.unsupported);return;
- }
-
- const capture=video.captureStream?
-  video.captureStream():video.mozCaptureStream();
-
- if(typeof MediaRecorder==="undefined"){
-  alert(t.unsupported);return;
- }
-
- let mime="video/webm";
- const types=[
-  "video/webm;codecs=vp9,opus",
-  "video/webm;codecs=vp8,opus",
-  "video/webm"
- ];
-
- for(const type of types){
-  if(MediaRecorder.isTypeSupported(type)){
-   mime=type;break;
-  }
- }
-
- let recorder;
+ const t=bengali?words.bn:words.en,f=$('videoFile').files[0],start=Number($('startTime').value),end=Number($('endTime').value);
+ if(!f){alert(t.select);return}
+ if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||end>video.duration){alert(t.invalid);return}
+ if(!video.captureStream&&!video.mozCaptureStream||typeof MediaRecorder==='undefined'||!HTMLCanvasElement.prototype.captureStream){alert(t.unsupported);return}
+ const portrait=$('ratio').value==='portrait',w=portrait?720:1280,h=portrait?1280:720,canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');
+ const canvasStream=canvas.captureStream(30);let audioStream;
+ try{audioStream=video.captureStream?video.captureStream():video.mozCaptureStream()}catch(e){alert(t.failed);return}
+ audioStream.getAudioTracks().forEach(track=>canvasStream.addTrack(track));
+ const mimeTypes=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];const mime=mimeTypes.find(x=>MediaRecorder.isTypeSupported(x));
+ if(!mime){alert(t.unsupported);return}
+ let recorder;try{recorder=new MediaRecorder(canvasStream,{mimeType:mime})}catch(e){alert(t.unsupported);return}
+ const chunks=[];let raf=0,stopTimer=0;
+ recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ recorder.onerror=()=>{$('status').textContent=t.failed;canvasStream.getTracks().forEach(x=>x.stop())};
+ recorder.onstop=()=>{cancelAnimationFrame(raf);clearInterval(stopTimer);canvasStream.getTracks().forEach(x=>x.stop());if(clipUrl)URL.revokeObjectURL(clipUrl);clipUrl=URL.createObjectURL(new Blob(chunks,{type:mime}));$('downloadLink').href=clipUrl;$('downloadBtn').style.display='block';$('status').textContent=t.done;$('makeBtn').disabled=false};
+ $('makeBtn').disabled=true;$('downloadBtn').style.display='none';$('status').textContent=t.working;
  try{
-  recorder=new MediaRecorder(capture,{mimeType:mime});
- }catch(e){
-  alert(t.unsupported);return;
- }
-
- const chunks=[];
- recorder.ondataavailable=e=>{
-  if(e.data.size>0)chunks.push(e.data);
- };
-
- recorder.onstop=()=>{
-  if(clipUrl)URL.revokeObjectURL(clipUrl);
-  const blob=new Blob(chunks,{type:mime});
-  clipUrl=URL.createObjectURL(blob);
-  const link=document.getElementById("downloadLink");
-  link.href=clipUrl;
-  link.download="jihad-clip.webm";
-  document.getElementById("download").style.display="block";
-  document.getElementById("status").innerText=t.done;
-  capture.getTracks().forEach(track=>track.stop());
- };
-
- recorder.onerror=()=>{
-  document.getElementById("status").innerText=t.error;
-  capture.getTracks().forEach(track=>track.stop());
- };
-
- document.getElementById("download").style.display="none";
- document.getElementById("status").innerText=t.loading;
-
- try{
-  video.pause();
-  video.currentTime=start;
-
-  await new Promise((resolve,reject)=>{
-   const timer=setTimeout(()=>reject(new Error("Seek timeout")),10000);
-   video.addEventListener("seeked",()=>{
-    clearTimeout(timer);resolve();
-   },{once:true});
-  });
-
-  recorder.start();
-  await video.play();
-
-  const stopTimer=setInterval(()=>{
-   if(video.currentTime>=end||video.ended){
-    clearInterval(stopTimer);
-    video.pause();
-    if(recorder.state==="recording")recorder.stop();
-   }
-  },100);
-
-  video.onended=()=>{
-   clearInterval(stopTimer);
-   if(recorder.state==="recording")recorder.stop();
-  };
-
- }catch(e){
-  if(recorder.state==="recording")recorder.stop();
-  else capture.getTracks().forEach(track=>track.stop());
-  document.getElementById("status").innerText=t.error;
- }
+  video.pause();video.currentTime=start;
+  await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('seek timeout')),10000);video.addEventListener('seeked',()=>{clearTimeout(timer);resolve()},{once:true})});
+  const caption=$('caption').value.trim();
+  const render=()=>{ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);drawCover(ctx,video,w,h);if(caption){const fontSize=Math.round(w*.045);ctx.font='bold '+fontSize+'px Arial';ctx.textAlign='center';ctx.textBaseline='bottom';const maxWidth=w*.88;const lines=[];let line='';caption.split(/\s+/).forEach(word=>{const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test});if(line)lines.push(line);const lineH=fontSize*1.25,pad=18;const blockH=lines.length*lineH+pad*2;ctx.fillStyle='rgba(0,0,0,.62)';ctx.fillRect(w*.04,h-blockH- h*.07,w*.92,blockH);ctx.fillStyle='#fff';lines.forEach((txt,i)=>ctx.fillText(txt,w/2,h-h*.07-pad-(lines.length-1-i)*lineH,maxWidth))}raf=requestAnimationFrame(render)};
+  recorder.start(250);await video.play();render();
+  stopTimer=setInterval(()=>{if(video.currentTime>=end||video.ended){clearInterval(stopTimer);video.pause();if(recorder.state==='recording')recorder.stop()}},80);
+ }catch(e){clearInterval(stopTimer);cancelAnimationFrame(raf);if(recorder.state==='recording')recorder.stop();else{canvasStream.getTracks().forEach(x=>x.stop());$('makeBtn').disabled=false;$('status').textContent=t.failed}}
 }
 </script>
 </body>
