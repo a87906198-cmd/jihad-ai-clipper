@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jihad AI Clipper</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#080b18;
+ color:white;
+}
+header{
+ padding:20px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ border-bottom:1px solid #252b43;
+}
+.logo{font-size:22px;font-weight:bold;color:#42e8ff}
+button{
+ border:0;
+ padding:12px 18px;
+ border-radius:9px;
+ background:#1678ee;
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+}
+.container{
+ max-width:750px;
+ margin:35px auto;
+ padding:18px;
+}
+.hero{text-align:center;margin-bottom:30px}
+.hero h1{
+ font-size:34px;
+ background:linear-gradient(90deg,#42e8ff,#a855f7);
+ -webkit-background-clip:text;
+ color:transparent;
+}
+.hero p{color:#aab4cc}
+.card{
+ background:#12182a;
+ border:1px solid #29334f;
+ border-radius:16px;
+ padding:20px;
+ margin-bottom:18px;
+}
+label{display:block;margin:15px 0 8px}
+input{
+ width:100%;
+ padding:14px;
+ border-radius:9px;
+ border:1px solid #36415e;
+ background:#080e20;
+ color:white;
+}
+.upload{
+ border:2px dashed #586b99;
+ padding:28px;
+ text-align:center;
+ border-radius:12px;
+}
+video{
+ width:100%;
+ margin-top:15px;
+ border-radius:10px;
+ background:black;
+}
+.generate{width:100%;margin-top:20px}
+.download{display:none;background:#16a36b;width:100%;margin-top:12px}
+.small{color:#9ca9c5;font-size:13px}
+footer{text-align:center;color:#75819c;padding:25px}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">⚡ JIHAD AI CLIPPER</div>
+ <button onclick="changeLang()" id="lang">বাংলা</button>
+</header>
+
+<div class="container">
+
+ <div class="hero">
+  <h1>Jihad AI Clipper</h1>
+  <p id="subtitle">Turn Long Videos Into Short Clips</p>
+ </div>
+
+ <div class="card">
+  <h2 id="title">🎬 Create Your Video Clip</h2>
+
+  <label id="uploadText">Upload Your Video</label>
+  <div class="upload">
+   <input type="file" id="file" accept="video/*">
+   <p class="small" id="hint">Select a video from your phone</p>
+  </div>
+
+  <video id="video" controls playsinline></video>
+
+  <label id="startLabel">Start Time (seconds)</label>
+  <input type="number" id="start" value="0" min="0">
+
+  <label id="endLabel">End Time (seconds)</label>
+  <input type="number" id="end" value="15" min="1">
+
+  <button class="generate" onclick="createClip()" id="generate">
+   ✨ Create Clip
+  </button>
+
+  <p id="status" class="small"></p>
+
+  <a id="downloadLink" style="text-decoration:none" download="jihad-clip.webm">
+   <button class="download" id="download">⬇ Download Clip</button>
+  </a>
+ </div>
+
+ <div class="card">
+  <h3 id="features">Features</h3>
+  <p>⚡ Fast Video Clipping</p>
+  <p>🎥 Mobile Video Preview</p>
+  <p>🌐 Bangla + English</p>
+  <p>📥 Clip Download</p>
+ </div>
+
+</div>
+
+<footer>
+ © 2026 Jihad AI Clipper
+</footer>
+
+<script>
+let video = document.getElementById("video");
+let fileInput = document.getElementById("file");
+let currentUrl = null;
+let clipUrl = null;
+let bengali = false;
+
+const translations = {
+ en:{
+  subtitle:"Turn Long Videos Into Short Clips",
+  title:"🎬 Create Your Video Clip",
+  upload:"Upload Your Video",
+  hint:"Select a video from your phone",
+  start:"Start Time (seconds)",
+  end:"End Time (seconds)",
+  generate:"✨ Create Clip",
+  download:"⬇ Download Clip",
+  features:"Features",
+  loading:"Creating your clip...",
+  done:"Your clip is ready!",
+  error:"Something went wrong. Try another video.",
+  select:"Please select a video first.",
+  invalid:"Please enter valid start and end times.",
+  unsupported:"Video clipping is not supported by this browser."
+ },
+ bn:{
+  subtitle:"বড় ভিডিও থেকে ছোট ক্লিপ তৈরি করো",
+  title:"🎬 তোমার ভিডিও ক্লিপ তৈরি করো",
+  upload:"ভিডিও আপলোড করো",
+  hint:"মোবাইল থেকে ভিডিও নির্বাচন করো",
+  start:"শুরুর সময় (সেকেন্ড)",
+  end:"শেষের সময় (সেকেন্ড)",
+  generate:"✨ ক্লিপ তৈরি করো",
+  download:"⬇ ক্লিপ ডাউনলোড",
+  features:"ফিচারসমূহ",
+  loading:"ক্লিপ তৈরি হচ্ছে...",
+  done:"তোমার ক্লিপ তৈরি হয়েছে!",
+  error:"সমস্যা হয়েছে। অন্য ভিডিও চেষ্টা করো।",
+  select:"প্রথমে একটি ভিডিও নির্বাচন করো।",
+  invalid:"সঠিক Start ও End Time দাও।",
+  unsupported:"এই ব্রাউজারে ভিডিও কাটার সুবিধা নেই।"
+ }
+};
+
+function changeLang(){
+ bengali=!bengali;
+ const t=bengali?translations.bn:translations.en;
+ document.getElementById("lang").innerText=bengali?"English":"বাংলা";
+ document.getElementById("subtitle").innerText=t.subtitle;
+ document.getElementById("title").innerText=t.title;
+ document.getElementById("uploadText").innerText=t.upload;
+ document.getElementById("hint").innerText=t.hint;
+ document.getElementById("startLabel").innerText=t.start;
+ document.getElementById("endLabel").innerText=t.end;
+ document.getElementById("generate").innerText=t.generate;
+ document.getElementById("download").innerText=t.download;
+ document.getElementById("features").innerText=t.features;
+}
+
+fileInput.addEventListener("change",()=>{
+ const file=fileInput.files[0];
+ if(!file)return;
+
+ if(currentUrl) URL.revokeObjectURL(currentUrl);
+ currentUrl=URL.createObjectURL(file);
+ video.src=currentUrl;
+ document.getElementById("start").value=0;
+ document.getElementById("end").value="";
+ document.getElementById("status").innerText="";
+ document.getElementById("download").style.display="none";
+});
+
+async function createClip(){
+ const t=bengali?translations.bn:translations.en;
+ const start=Number(document.getElementById("start").value);
+ const end=Number(document.getElementById("end").value);
+
+ if(!fileInput.files[0]){
+  alert(t.select);return;
+ }
+
+ if(!Number.isFinite(start)||!Number.isFinite(end)||
+    start<0||end<=start||end>video.duration){
+  alert(t.invalid);return;
+ }
+
+ if(!video.captureStream && !video.mozCaptureStream){
+  alert(t.unsupported);return;
+ }
+
+ const capture=video.captureStream?
+  video.captureStream():video.mozCaptureStream();
+
+ if(typeof MediaRecorder==="undefined"){
+  alert(t.unsupported);return;
+ }
+
+ let mime="video/webm";
+ const types=[
+  "video/webm;codecs=vp9,opus",
+  "video/webm;codecs=vp8,opus",
+  "video/webm"
+ ];
+
+ for(const type of types){
+  if(MediaRecorder.isTypeSupported(type)){
+   mime=type;break;
+  }
+ }
+
+ let recorder;
+ try{
+  recorder=new MediaRecorder(capture,{mimeType:mime});
+ }catch(e){
+  alert(t.unsupported);return;
+ }
+
+ const chunks=[];
+ recorder.ondataavailable=e=>{
+  if(e.data.size>0)chunks.push(e.data);
+ };
+
+ recorder.onstop=()=>{
+  if(clipUrl)URL.revokeObjectURL(clipUrl);
+  const blob=new Blob(chunks,{type:mime});
+  clipUrl=URL.createObjectURL(blob);
+  const link=document.getElementById("downloadLink");
+  link.href=clipUrl;
+  link.download="jihad-clip.webm";
+  document.getElementById("download").style.display="block";
+  document.getElementById("status").innerText=t.done;
+  capture.getTracks().forEach(track=>track.stop());
+ };
+
+ recorder.onerror=()=>{
+  document.getElementById("status").innerText=t.error;
+  capture.getTracks().forEach(track=>track.stop());
+ };
+
+ document.getElementById("download").style.display="none";
+ document.getElementById("status").innerText=t.loading;
+
+ try{
+  video.pause();
+  video.currentTime=start;
+
+  await new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>reject(new Error("Seek timeout")),10000);
+   video.addEventListener("seeked",()=>{
+    clearTimeout(timer);resolve();
+   },{once:true});
+  });
+
+  recorder.start();
+  await video.play();
+
+  const stopTimer=setInterval(()=>{
+   if(video.currentTime>=end||video.ended){
+    clearInterval(stopTimer);
+    video.pause();
+    if(recorder.state==="recording")recorder.stop();
+   }
+  },100);
+
+  video.onended=()=>{
+   clearInterval(stopTimer);
+   if(recorder.state==="recording")recorder.stop();
+  };
+
+ }catch(e){
+  if(recorder.state==="recording")recorder.stop();
+  else capture.getTracks().forEach(track=>track.stop());
+  document.getElementById("status").innerText=t.error;
+ }
+}
+</script>
+</body>
+</html>
